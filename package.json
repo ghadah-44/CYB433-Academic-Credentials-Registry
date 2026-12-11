@@ -1,1 +1,16 @@
-
+{
+  "name": "academic-credentials-registry",
+  "version": "1.0.0",
+  "description": "Academic Credentials Registry Smart Contract Project",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}
