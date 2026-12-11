@@ -1,14 +1,20 @@
 {
   "name": "academic-credentials-registry",
   "version": "1.0.0",
-  "description": "Academic Credentials Registry Smart Contract Project",
+  "description": "CYB433 Group Project - Use Case 1: Academic Credentials Registry (Hardhat, Solidity 0.8.20)",
   "scripts": {
+    "compile": "hardhat compile",
     "test": "hardhat test",
-    "compile": "hardhat compile"
+    "coverage": "hardhat coverage",
+    "deploy:local": "hardhat run scripts/deploy.js",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "interact:sepolia": "hardhat run scripts/interact.js --network sepolia"
   },
+  "license": "MIT",
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
-    "hardhat": "^2.22.0"
+    "hardhat": "^2.22.0",
+    "dotenv": "^17.2.0"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.0.0"
