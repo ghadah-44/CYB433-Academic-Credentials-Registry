@@ -1,0 +1,37 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+
+  Student 4 - Credential Verification & Revocation
+    ✔ 1. verifies an active credential and returns false after expiry (661ms)
+    ✔ 2. revokes an active credential, updates status/counter, and emits event
+    ✔ 3. rejects unauthorized revocation and duplicate revocation (38ms)
+
+  Task 6 - Registry security
+    ✔ keeps issuer membership under the dedicated admin functions (43ms)
+    ✔ denies admin privileges to an ordinary issuer
+    ✔ prevents a dual-role administrator from issuing
+    ✔ removal stops new issuance and preserves existing validity
+    ✔ records current policy: original issuer retains revocation after removal
+    ✔ protects the original record from a different issuer
+    ✔ keeps revocation final and counts it once
+    ✔ distinguishes holder matching from validity at the exact expiry second
+    ✔ rejects issuance when expiry equals the transaction timestamp
+    ✔ rejects issuance by an unregistered account and leaves no record
+
+  Issuing credentials (issuer role)
+    ✔ issuer records a credential: event, counter, and the record exists
+    ✔ rejects a duplicate hash, the public and the admin (separation of duties)
+    ✔ rejects empty hashes and an expiry in the past
+
+  CredentialAccess - Access Control
+    ✔ Should allow Admin to add an Issuer
+    ✔ Should prevent non-admin users from adding an Issuer
+    ✔ Should allow Admin to remove an Issuer
+    ✔ Should prevent non-admin users from granting roles
+    ✔ Should prevent non-admin users from revoking roles
+    ✔ Should prevent Admin from directly granting Issuer role
+    ✔ Should prevent Issuer from renouncing its role
+
+
+  23 passing (1s)
+
