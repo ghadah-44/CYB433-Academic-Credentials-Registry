@@ -72,4 +72,9 @@ await expect(
     )
 ).to.be.revertedWith("Contact Admin to remove Issuer role");
 });
+it("Should prevent adding the zero address as an Issuer", async function () {
+    await expect(
+        access.addIssuer(ethers.ZeroAddress)
+    ).to.be.revertedWith("Invalid issuer address");
+});
 });
