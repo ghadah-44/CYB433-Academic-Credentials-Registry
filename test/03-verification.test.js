@@ -70,4 +70,29 @@ describe("Student 4 - Credential Verification & Revocation", function () {
     await expect(registry.connect(issuerA).revokeCredential(credentialHash, "Revoked twice"))
       .to.be.revertedWithCustomError(registry, "CredentialAlreadyRevoked");
   });
+
+  it("4. checks non-existent credential error and holder hash verification", async function () {
+    const { registry, credentialHash, holderHash } = await loadFixture(deployAndIssueFixture);
+    const missingHash = ethers.keccak256(ethers.toUtf8Bytes("CERT-NON-EXISTENT"));
+
+    await expect(registry.verifyCredential(missingHash))
+      .to.be.revertedWithCustomError(registry, "CredentialNotFound")
+      .withArgs(missingHash);
+
+    expect(await registry.verifyHolder(credentialHash, holderHash)).to.equal(true);
+    const wrongHolder = ethers.keccak256(ethers.toUtf8Bytes("WRONG-HOLDER"));
+    expect(await registry.verifyHolder(credentialHash, wrongHolder)).to.equal(false);
+  });
+
+  it("5. allows admin to revoke an active credential and increments totalRevoked", async function () {
+    const { registry, admin, credentialHash } = await loadFixture(deployAndIssueFixture);
+
+    await expect(registry.connect(admin).revokeCredential(credentialHash, "Revoked by admin"))
+      .to.emit(registry, "CredentialRevoked")
+      .withArgs(credentialHash, admin.address, "Revoked by admin");
+
+    expect(await registry.totalRevoked()).to.equal(1n);
+    const [validAfter] = await registry.verifyCredential(credentialHash);
+    expect(validAfter).to.equal(false);
+  });
 });
