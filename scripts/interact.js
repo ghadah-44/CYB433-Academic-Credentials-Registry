@@ -2,42 +2,48 @@ const fs = require("fs");
 const path = require("path");
 const hre = require("hardhat");
 
+function getAddress() {
+  if (process.env.CONTRACT_ADDRESS) return process.env.CONTRACT_ADDRESS;
+  const file = path.join(__dirname, "..", "deployments", `${hre.network.name}.json`);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8")).address;
+  throw new Error("Set CONTRACT_ADDRESS in .env or run deploy.js first.");
+}
+
+async function send(label, txPromise) {
+  const tx = await txPromise;
+  console.log(`${label} -> tx: ${tx.hash}`);
+  await tx.wait();
+  console.log(`${label} confirmed`);
+}
+
 async function main() {
-  const { ethers, network } = hre;
-  const [deployer] = await ethers.getSigners();
-  const balance = await ethers.provider.getBalance(deployer.address);
+  const { ethers } = hre;
+  const signers = await ethers.getSigners();
+  if (signers.length < 2) {
+    throw new Error("Need two wallets: set PRIVATE_KEY and ISSUER_PRIVATE_KEY in .env");
+  }
+  const [admin, issuer] = signers;
+  const registry = await ethers.getContractAt("CredentialRegistry", getAddress(), admin);
 
-  console.log("Network:  ", network.name);
-  console.log("Deployer: ", deployer.address);
-  console.log("Balance:  ", ethers.formatEther(balance), "ETH");
+  console.log("Contract:", await registry.getAddress());
 
-  if (balance === 0n) {
-    throw new Error("Deployer has no ETH. Fund it from a Sepolia faucet first.");
+  if (!(await registry.isIssuer(issuer.address))) {
+    await send("addIssuer", registry.connect(admin).addIssuer(issuer.address));
+  } else {
+    console.log("Issuer already accredited, skipping addIssuer");
   }
 
-  const Registry = await ethers.getContractFactory("CredentialRegistry");
-  const registry = await Registry.deploy();
-  const deployTx = registry.deploymentTransaction();
-  console.log("Deployment tx hash:", deployTx.hash);
+  const credentialHash = ethers.keccak256(ethers.toUtf8Bytes(`demo-certificate-${Date.now()}`));
+  const holderHash = ethers.keccak256(ethers.toUtf8Bytes(`student-demo-salt-${Date.now()}`));
+  await send("issueCredential", registry.connect(issuer).issueCredential(credentialHash, holderHash, 0));
 
-  await registry.waitForDeployment();
-  const address = await registry.getAddress();
-  console.log("CredentialRegistry deployed to:", address);
+  const [valid, status] = await registry.verifyCredential(credentialHash);
+  console.log("verifyCredential -> valid:", valid, "status:", status.toString());
 
-  // Save the address so interact.js can find it
-  const dir = path.join(__dirname, "..", "deployments");
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    path.join(dir, `${network.name}.json`),
-    JSON.stringify(
-      { network: network.name, address, deployer: deployer.address, txHash: deployTx.hash },
-      null,
-      2
-    )
-  );
+  await send("revokeCredential", registry.connect(issuer).revokeCredential(credentialHash, "Demo revocation"));
 
-  console.log("\nVerify on Etherscan with:");
-  console.log(`npx hardhat verify --network ${network.name} ${address}`);
+  const [validAfter, statusAfter] = await registry.verifyCredential(credentialHash);
+  console.log("After revoke -> valid:", validAfter, "status:", statusAfter.toString());
 }
 
 main().catch((err) => {
