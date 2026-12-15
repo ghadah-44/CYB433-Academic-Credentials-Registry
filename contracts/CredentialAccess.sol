@@ -33,17 +33,18 @@ constructor() {
 
 function addIssuer(address issuer) external onlyAdmin {
     require(issuer != address(0), "Invalid issuer address");
-    require(!hasRole(ISSUER_ROLE, issuer), "Already an issuer");
 
-    _grantRole(ISSUER_ROLE, issuer);
+    // Gas: OpenZeppelin's _grantRole already checks hasRole() internally and returns false
+    // if the account had the role. Using that result avoids reading the same storage slot twice.
+    // Same behaviour as before: reverts with "Already an issuer" if the role was already held.
+    require(_grantRole(ISSUER_ROLE, issuer), "Already an issuer");
 
     emit IssuerAdded(issuer);
 }
 
 function removeIssuer(address issuer) external onlyAdmin {
-    require(hasRole(ISSUER_ROLE, issuer), "Not an issuer");
-
-    _revokeRole(ISSUER_ROLE, issuer);
+    // Gas: same idea, _revokeRole returns false when the account did not hold the role.
+    require(_revokeRole(ISSUER_ROLE, issuer), "Not an issuer");
 
     emit IssuerRemoved(issuer);
 }

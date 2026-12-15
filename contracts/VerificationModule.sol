@@ -49,12 +49,15 @@ abstract contract VerificationModule is CredentialStorage {
         if (credentialHash == bytes32(0)) revert InvalidHash();
 
         CredentialTypes.Credential storage c = _credentials[credentialHash];
-        if (c.status == CredentialTypes.Status.None) revert CredentialNotFound(credentialHash);
-        if (c.status == CredentialTypes.Status.Revoked) revert CredentialAlreadyRevoked(credentialHash);
+        // Gas: read the status from storage once and reuse the local copy (a stack variable
+        // costs ~3 gas, a repeated SLOAD costs at least 100).
+        CredentialTypes.Status currentStatus = c.status;
+        if (currentStatus == CredentialTypes.Status.None) revert CredentialNotFound(credentialHash);
+        if (currentStatus == CredentialTypes.Status.Revoked) revert CredentialAlreadyRevoked(credentialHash);
 
-        bool isOriginalIssuer = (msg.sender == c.issuer);
-        bool isAdmin = hasRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        if (!isOriginalIssuer && !isAdmin) {
+        // Gas: `||` short-circuits, so the (cold, ~2,100 gas) admin-role storage lookup only
+        // happens when the caller is NOT the original issuer. Same rule as before.
+        if (msg.sender != c.issuer && !hasRole(DEFAULT_ADMIN_ROLE, msg.sender)) {
             revert NotAuthorizedToRevoke(msg.sender, credentialHash);
         }
 

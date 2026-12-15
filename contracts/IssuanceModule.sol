@@ -33,7 +33,10 @@ abstract contract IssuanceModule is CredentialStorage {
         c.issuer = msg.sender;
         c.issuedAt = uint64(block.timestamp);
         c.status = CredentialTypes.Status.Active;
-        c.expiresAt = expiresAt;
+        // Gas: the record is brand new (status was None), so every field is already 0.
+        // Writing 0 over 0 would waste a cold slot read + a no-op SSTORE (~2,200 gas),
+        // so we only write expiresAt when the credential actually expires.
+        if (expiresAt != 0) c.expiresAt = expiresAt;
         c.holderHash = holderHash;
         unchecked {
             ++totalIssued; // cannot realistically overflow a uint256

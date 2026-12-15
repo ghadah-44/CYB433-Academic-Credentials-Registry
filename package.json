@@ -6,6 +6,7 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "coverage": "hardhat coverage",
+    "benchmark": "hardhat run scripts/gas-benchmark.js",
     "deploy:local": "hardhat run scripts/deploy.js",
     "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
     "interact:sepolia": "hardhat run scripts/interact.js --network sepolia"

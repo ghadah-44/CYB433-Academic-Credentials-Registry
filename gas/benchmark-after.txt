@@ -1,0 +1,14 @@
+﻿Γùç injected env (0) from .env // tip: Γîÿ override existing { override: true }
+Γùç injected env (0) from .env // tip: Γîÿ override existing { override: true }
+Function                                   Gas used
+-----------------------------------------  --------
+deployment (CredentialRegistry)             1069019
+addIssuer                                     49957
+issueCredential (no expiry)                   79275
+issueCredential (with expiry)                101502
+revokeCredential (by issuer)                  57852
+revokeCredential (by admin)                   60157
+removeIssuer                                  27946
+verifyCredential (view, minus 21000 base)      6112
+verifyHolder (view, minus 21000 base)          5914
+getCredential (view, minus 21000 base)         8228
