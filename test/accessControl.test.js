@@ -77,4 +77,42 @@ it("Should prevent adding the zero address as an Issuer", async function () {
         access.addIssuer(ethers.ZeroAddress)
     ).to.be.revertedWith("Invalid issuer address");
 });
+// Test 9: Prevent adding a duplicate Issuer
+it("Should prevent adding an already registered Issuer", async function () {
+    await access.addIssuer(issuer.address);
+
+    await expect(
+        access.addIssuer(issuer.address)
+    ).to.be.revertedWith("Already an issuer");
+});
+
+// Test 10: Prevent removing a non-Issuer
+it("Should prevent removing an address that is not an Issuer", async function () {
+    await expect(
+        access.removeIssuer(user.address)
+    ).to.be.revertedWith("Not an issuer");
+});
+
+// Test 11: isIssuer returns false for a normal user
+it("Should return false for a non-Issuer", async function () {
+    expect(await access.isIssuer(user.address)).to.equal(false);
+});
+
+// Test 12: Non-admin cannot remove an Issuer
+it("Should prevent non-admin users from removing an Issuer", async function () {
+    await access.addIssuer(issuer.address);
+
+    await expect(
+        access.connect(user).removeIssuer(issuer.address)
+    ).to.be.revertedWith("Only Admin can perform this action");
+});
+
+// Test 13: Admin can grant another Admin role
+it("Should allow Admin to grant DEFAULT_ADMIN_ROLE to another account", async function () {
+    const adminRole = await access.DEFAULT_ADMIN_ROLE();
+
+    await access.grantRole(adminRole, user.address);
+
+    expect(await access.hasRole(adminRole, user.address)).to.equal(true);
+});
 });
