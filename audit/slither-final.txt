@@ -1,4 +1,4 @@
-Slither initial report (generated from audit/slither-initial.json)
+Slither final report (generated from audit/slither-final.json)
 Findings: 6
 
 [1] timestamp | Impact: Low | Confidence: Medium
